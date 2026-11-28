@@ -267,7 +267,7 @@ $('amt').addEventListener('input',()=>{const v=+$('amt').value.replace(/\D/g,'')
 $('amt').value=(+st.amt).toLocaleString('tr-TR');
 new ResizeObserver(()=>{if(D)render()}).observe($('svg'));
 
-async function getJ(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
+async function getJ(u){const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(!r.ok)throw 0;return r.json()}
 async function live(j){
   const fx=j.fx;let note='';
   const put=(d,vals)=>{const l=fx[fx.length-1];if(d<l[0])return;const row=d===l[0]?l:[d,...l.slice(1)];vals.forEach((v,i)=>{if(v&&isFinite(v))row[i+1]=v});if(row!==l)fx.push(row)};
@@ -278,8 +278,8 @@ async function live(j){
     const now=new Date(),d=new Date(now.getTime()+3*3600e3).toISOString().slice(0,10);
     put(d,[0,0,btc,paxg*usdt/31.1034768]);note='Canlı · '+now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}catch(e){}
   return note}
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(async j=>{const note=await live(j);D=j;build();
-  $('live').innerHTML=note?'<i></i>'+note:'Günlük kapanış';
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(async j=>{D=j;build();$('live').textContent='Günlük kapanış';
+  live(j).then(note=>{if(note){build();render();$('live').innerHTML='<i></i>'+note}});
   $('d1').min=$('d2').min=T[0];$('d1').max=$('d2').max=T[T.length-1];$('d1').value=T[0];$('d2').value=T[T.length-1];
   const lm=infEst.tufe.split('-');
   $('notes').innerHTML=`<p><b>Son güncelleme:</b> piyasa verisi ${dt(T[T.length-1])} (Bitcoin ve altın gün içinde canlı, Binance) · enflasyon ${AY[lm[1]-1]} ${lm[0]} verisine kadar (sonraki aylar için son açıklanan aylık oran kullanılır, tahminidir).</p>
