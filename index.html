@@ -280,19 +280,20 @@ async function live(j){
   for(const r of got)if(r&&r[0]>fx[fx.length-1][0])fx.push(r);
   // 2) en son günlük kur
   try{const r=rowOf(await getJ(CDN+'latest/v1/currencies/try.min.json'));put(r[0],r.slice(1))}catch(e){}
+  const fxDate=fx[fx.length-1][0];
   // 3) gün içi: Bitcoin ve altın (Binance)
   try{const q=async s=>+(await getJ('https://api.binance.com/api/v3/ticker/price?symbol='+s)).price;
     const[btc,paxg,usdt]=await Promise.all([q('BTCTRY'),q('PAXGUSDT'),q('USDTTRY')]);
     if(btc>0&&paxg>0&&usdt>0){put(today,[0,0,btc,paxg*usdt/31.1034768]);liveAt=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}}catch(e){}
-  return liveAt}
-function stamp(liveAt){
-  const lastD=T[T.length-1],today=new Date(Date.now()+3*3600e3).toISOString().slice(0,10),age=(Date.parse(today)-Date.parse(lastD))/864e5;
+  return{liveAt,fxDate}}
+function stamp(o){
+  const liveAt=o.liveAt,lastD=o.fxDate||T[T.length-1],today=new Date(Date.now()+3*3600e3).toISOString().slice(0,10),age=(Date.parse(today)-Date.parse(lastD))/864e5;
   const el=$('live');
-  if(liveAt){el.innerHTML='<i></i>';el.append('Canlı · '+liveAt+' (BTC, altın) · kurlar '+dt(lastD))}
+  if(liveAt){el.innerHTML='<i></i>';el.append('Canlı · '+liveAt+' (BTC, altın) · Dolar/Euro '+dt(lastD)+' kapanışı')}
   else if(age>2){el.innerHTML='<i style="background:#f2a600"></i>';el.append('Güncel veri alınamadı · son veri '+dt(lastD))}
   else{el.textContent='Günlük kapanış · '+dt(lastD)}}
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(async j=>{D=j;build();stamp('');
-  live(j).then(at=>{build();render();stamp(at)});
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(async j=>{D=j;build();stamp({});
+  live(j).then(o=>{build();render();stamp(o)});
   $('d1').min=$('d2').min=T[0];$('d1').max=$('d2').max=T[T.length-1];$('d1').value=T[0];$('d2').value=T[T.length-1];
   const lm=infEst.tufe.split('-');
   $('notes').innerHTML=`<p><b>Veri:</b> Dolar ve Euro günlük kapanış kurudur; Bitcoin ve gram altının bugünkü değeri Binance’ten anlık alınır (altın, PAXG üzerinden; günlük seriden ±%0,5 sapabilir). Bağlantı yoksa son kayıtlı günle hesaplanır ve üstte uyarı görünür.</p><p><b>Enflasyon:</b> ${AY[lm[1]-1]} ${lm[0]} verisine kadar açıklanmış rakamlar. Henüz açıklanmamış aylar için son açıklanan aylık oran varsayılır; bu kısım tahmindir ve veri gelince düzelir.</p>
