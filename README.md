@@ -4,8 +4,8 @@ Dolar, Euro, gram altın, Bitcoin ve TL faizin TL bazında getirisini, TÜİK T�
 
 - `index.html` — uygulama (kütüphane yok)
 - `data.json` — günlük kurlar (Mart 2024'ten), aylık TÜFE/ENAG, TCMB politika faizi
-- `update.py` — yeni günlük kurları ekler; GitHub Actions her gece çalıştırır
-- Gün içi: sayfa açılınca Bitcoin ve altın Binance'ten canlı çekilir
+- `update.py` — yeni günlük kurları data.json'a ekler; GitHub Actions ayda bir çalıştırır (Netlify kredisi için az yayın)
+- Sayfa açılınca: data.json'dan sonraki eksik günler jsDelivr'dan, Bitcoin ve altının anlık değeri Binance'ten çekilir. Bu istekler Netlify'a yük bindirmez.
 
 ## Aylık bakım
 Her ayın 3'ünde TÜİK ve ENAG açıklayınca `data.json` içindeki `tufe` ve `enag` alanlarına `"YYYY-MM": aylık%` eklenir. PPK kararı sonrası `policy` listesine `["yürürlük tarihi", oran]` eklenir.
