@@ -1,4 +1,4 @@
-# Getiri Karnesi
+# ParaPusula
 
 Dolar, Euro, gram altın, Bitcoin ve TL faizin TL bazında getirisini, TÜİK TÜFE ve ENAG (sokak) enflasyonuyla karşılaştıran tek sayfalık uygulama. Telefonda ana ekrana eklenebilir (PWA).
 
