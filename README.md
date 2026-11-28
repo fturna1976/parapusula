@@ -1,5 +1,7 @@
 # ParaPusula
 
+Canlı: https://para-pusula.netlify.app
+
 Dolar, Euro, gram altın, Bitcoin ve TL faizin TL bazında getirisini, TÜİK TÜFE ve ENAG (sokak) enflasyonuyla karşılaştıran tek sayfalık uygulama. Telefonda ana ekrana eklenebilir (PWA).
 
 - `index.html` — uygulama (kütüphane yok)
