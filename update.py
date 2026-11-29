@@ -41,6 +41,22 @@ for day, v in new:
     D["fx"].append(row)
     added += 1
 
+# Haftalık TL mevduat faizi (TCMB EVDS TP.TRY.MT02, Endeks24 derlemesi)
+try:
+    csv = urllib.request.urlopen("https://www.endeks24.com/gostergeler/mevduat-faizi.csv", timeout=60).read().decode("utf-8")
+    rows = []
+    for line in csv.splitlines():
+        parts = line.strip().split(",")
+        if len(parts) == 2 and re.match(r"^\d{4}-\d{2}-\d{2}$", parts[0]) and parts[0] >= "2024-01-01":
+            v = float(parts[1])
+            if 5 < v < 150:
+                rows.append([parts[0], v])
+    if len(rows) >= len(D.get("dep", [])):
+        D["dep"] = rows
+        print("mevduat faizi son:", rows[-1])
+except Exception as e:
+    print("mevduat faizi alınamadı", e)
+
 D["updated"] = D["fx"][-1][0]
 json.dump(D, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
 print("eklenen gün:", added, "son tarih:", D["updated"])

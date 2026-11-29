@@ -53,6 +53,13 @@ h1 span{background:linear-gradient(90deg,#ff8fa3,#d28e05);-webkit-background-cli
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;font:500 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;height:36px;padding:0 13px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--rose);color:#2a0f18;border-color:var(--rose)}
+.chip.fcc{border-style:dashed;border-color:var(--gold);color:#f2c14e}.chip.fcc[aria-pressed=true]{background:var(--gold);color:#241400;border-style:solid}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.fc{display:none}.fc.on{display:block}.fc h3{font:600 14px Inter,sans-serif;margin:0 0 8px;color:var(--mut)}
+.fc ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.fc li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px}.fc li b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tax{margin-top:14px;border:1px solid #6b4e12;background:#2b1d0c;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}.tax h3{margin:0 0 6px;font:600 15px 'Inter Tight',sans-serif;color:#f2c14e}.tax p{margin:0 0 6px}.tax p:last-child{margin:0}.tax b{white-space:nowrap}.tax .k{color:#f2d79a}
+.warn{margin-top:10px;background:#3a2a10;border:1px solid #6b4e12;color:#f2d79a;border-radius:10px;padding:9px 11px;font-size:13px}
+.fc .no{color:var(--dim);font-size:12.5px;margin-top:8px}
 .row2{display:flex;gap:8px;align-items:center}
 .seg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{font:500 12.5px Inter,sans-serif;padding:0 2px;color:var(--mut);background:none;border:0;border-radius:9px;height:32px;cursor:pointer;white-space:nowrap}
@@ -110,12 +117,13 @@ details.notes p{margin:8px 0 0}
 <div class="wrap">
   <header>
     <div class="brand"><img src="icons/icon-192.png" alt=""><h1>Para<span>Pusula</span></h1></div>
-    <p class="lead">Dolar, Euro, altın, Bitcoin, TL faiz: paran gerçekten büyüdü mü, enflasyonu yendi mi?</p>
+    <p class="lead">Dolar, Euro, altın, Bitcoin, mevduat: paran gerçekten büyüdü mü, enflasyonu yendi mi?</p>
     <div class="live" id="live"></div>
   </header>
 
   <div class="ctl" id="ctl">
     <div class="chips" id="periods" role="group" aria-label="Dönem">
+      <button class="chip fcc" data-p="fc">Gelecek 12 ay</button>
       <button class="chip" data-p="ytd">Yılbaşından</button>
       <button class="chip" data-p="1a">Son 1 ay</button>
       <button class="chip" data-p="3a">Son 3 ay</button>
@@ -138,12 +146,15 @@ details.notes p{margin:8px 0 0}
       <p><b>TL kazancı (nominal):</b> Paranın TL olarak ne kadar arttığı. 100.000 TL ile aldığın dolar bugün 118.000 TL ediyorsa TL kazancın %18’dir. Ama bu arada fiyatlar da arttığı için bu rakam tek başına “kazandım” demek değildir.</p>
       <p><b>Gerçek kazanç (reel):</b> Fiyat artışı düşüldükten sonra kalan kazanç; yani bugün o parayla eskisinden daha çok mu, daha az mı şey alabildiğin. <b>Artı</b> ise enflasyonu yendin, <b>eksi</b> ise alım gücün azaldı. Örnek: paran %18 arttı ama fiyatlar %31 arttıysa, gerçekte yaklaşık %10 kaybettin.</p>
       <p><b>TÜİK:</b> Devletin açıkladığı resmi enflasyon (TÜFE). <b>ENAG:</b> Bağımsız akademisyenlerin hesapladığı enflasyon; genelde resmi rakamdan yüksek çıkar, halk arasında “sokak enflasyonu” diye anılır.</p>
+      <p><b>Mevduat*:</b> Bankaların gerçekte verdiği ortalama faizle (TCMB, 3 aya kadar vadeli TL mevduat), vergi (stopaj) düşülmüş net getiri. Banka faizin %17,5’ini keser; enflasyon yüksekken bu, gerçek kazancın büyük kısmını alır. Örnek hesap en altta “Yatırmış olduğum para” bölümünde.</p>
+      <p><b>Gelecek 12 ay:</b> TCMB’nin her ay yaptığı Piyasa Katılımcıları Anketi’ndeki ortalama beklentiler. Kesin tahmin değildir.</p>
       <p><b>Grafik:</b> Her araç dönem başında 100’den başlar. Çizgi 140’taysa %40 artmış, 90’daysa %10 azalmış demektir. Kesikli çizgiler enflasyondur: onun üstünde kalan çizgi fiyat artışını geçmiştir.</p>
     </div>
   </div>
 
   <div class="card">
     <div class="sum"><b id="sumA"></b><span id="sumB"></span></div>
+    <div class="fc" id="fc"></div>
     <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Dönem başı 100 kabul edilen karşılaştırma grafiği"></svg><div class="tip" id="tip"></div></div>
     <div class="legend" id="legend"></div>
     <p class="hint" id="hint"></p>
@@ -151,6 +162,7 @@ details.notes p{margin:8px 0 0}
 
   <h2 id="rankTitle">Sıralama</h2>
   <div class="rank" id="rank"></div>
+  <p class="hint">* Mevduat, vergi (stopaj) düşülmüş net getiridir. Nasıl hesaplandığı aşağıda.</p>
 
   <h2 id="calcTitle">Yatırmış olduğum para bugün ne eder?</h2>
   <p class="lead" id="calcLead" style="margin:-4px 0 12px"></p>
@@ -158,6 +170,7 @@ details.notes p{margin:8px 0 0}
     <label for="amt">Yatırdığım tutar (TL)</label>
     <input id="amt" inputmode="numeric" value="100.000">
     <div class="list" id="calcL"></div>
+    <div class="tax" id="tax"></div>
   </div>
 
   <details class="notes" id="notes"><summary>Veri kaynakları ve notlar</summary><div id="notesBody"></div></details>
@@ -169,7 +182,7 @@ const S=[
  {k:'usd',n:'Dolar',c:'var(--usd)'},
  {k:'eur',n:'Euro',c:'var(--eur)'},
  {k:'btc',n:'Bitcoin',c:'var(--btc)'},
- {k:'faiz',n:'TL faiz',c:'var(--faiz)'},
+ {k:'faiz',n:'Mevduat*',c:'var(--faiz)'},
  {k:'tufe',n:'TÜİK',c:'var(--tufe)',inf:1},
  {k:'enag',n:'ENAG',c:'var(--enag)',inf:1}];
 const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
@@ -187,10 +200,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function build(){
   T=D.fx.map(r=>r[0]);
   ser.usd=D.fx.map(r=>r[1]);ser.eur=D.fx.map(r=>r[2]);ser.btc=D.fx.map(r=>r[3]);ser.gold=D.fx.map(r=>r[4]);
-  const pol=D.policy;let v=100;ser.faiz=[];
+  const pol=(D.dep&&D.dep.length)?D.dep:D.policy,stp=D.stopaj||[['2000-01-01',0]];let v=100,vt=0;ser.faiz=[];ser.taxC=[];
   for(let i=0;i<T.length;i++){
-    if(i){for(let t=day(T[i-1]);t<day(T[i]);t++){const ds=new Date(t*864e5).toISOString().slice(0,10);let r=pol[0][1];for(const[pd,pr]of pol)if(pd<=ds)r=pr;v*=1+r/100/365}}
-    ser.faiz.push(v)}
+    if(i){for(let t=day(T[i-1]);t<day(T[i]);t++){const ds=new Date(t*864e5).toISOString().slice(0,10);let r=pol[0][1],x=0;for(const[pd,pr]of pol)if(pd<=ds)r=pr;for(const[sd,sr]of stp)if(sd<=ds)x=sr;{const i=v*r/100/365;vt+=i*x/100;v+=i*(1-x/100)}}}
+    ser.faiz.push(v);ser.taxC.push(vt)}
   for(const k of['tufe','enag']){
     const m=D[k],keys=Object.keys(m).sort(),last=keys[keys.length-1];infEst[k]=last;
     ser[k]=T.map(s=>{
@@ -219,6 +232,8 @@ const LBL={ytd:'Yılbaşından bu yana','1a':'Son 1 ay','3a':'Son 3 ay','6a':'So
 const MN={nom:'TL kazancı',tufe:'gerçek kazanç (TÜİK enflasyonuna göre)',enag:'gerçek kazanç (ENAG enflasyonuna göre)'};
 
 function render(){
+  const isFc=st.p==='fc';$('fc').classList.toggle('on',isFc);for(const id of['fig','legend','hint'])$(id).style.display=isFc?'none':'';
+  $('modes').querySelector('[data-m=enag]').disabled=isFc;if(isFc){renderFc();return}
   const[i0,i1]=range();const L=series(i0,i1);const ch={};for(const k in L)ch[k]=L[k][L[k].length-1]/100-1;
   const assets=S.filter(s=>!s.inf),infl=S.filter(s=>s.inf);const sorted=assets.slice().sort((a,b)=>ch[b.k]-ch[a.k]);
   const tu=ser.tufe[i1]/ser.tufe[i0]-1,en=ser.enag[i1]/ser.enag[i0]-1,best=sorted[0];
@@ -237,6 +252,50 @@ function render(){
   for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===st.m);
   $('custom').classList.toggle('on',st.p==='custom');
 }
+function taxBox(taxR,net,inf,infName,stpTxt,fut){
+  const a=st.amt||0,tax=a*taxR,got=a*(net-1),fi=got+tax,need=a*(inf-1),rn=got-need,rg=rn+tax;
+  const res=x=>{const y=x/inf,pc=pct(y/a);return y>=0?`<b class="pos">${tl(y)} kazanç (${pc})</b>`:`<b class="neg">${tl(-y)} kayıp (${pc})</b>`};
+  $('tax').innerHTML=`<h3>* Mevduatta vergi (stopaj) etkisi</h3>
+  <p>${tl(a)} mevduata bu dönemde ${fut?'beklenen ':''}<b>${tl(fi)}</b> faiz işler. Banka bu faizden ${stpTxt} vergi keser (stopaj): <b class="k">${tl(tax)}</b>. Eline <b>${tl(got)}</b> geçer.</p>
+  <p>Ama fiyatlar ${infName} ${pct(inf-1)} ${fut?'artacağı':'arttığı'} için faizin ilk <b>${tl(Math.max(0,need))}</b>’si sadece fiyat artışını karşılar, kazanç değildir. Vergi ise faizin tamamından alınır.</p>
+  <p>Alım gücü sonucu (${fut?'bugünkü':'dönem başındaki'} parayla): vergi olmasaydı ${res(rg)}, vergiden sonra ${res(rn)}.</p>`;
+}
+function renderFc(){
+  const P=D.pka,m=st.m==='nom'?'nom':'tufe',spot=ser.usd[ser.usd.length-1],last=T[T.length-1];
+  const pol0=D.policy[D.policy.length-1][1],stp=(D.stopaj||[[0,0]]).slice(-1)[0][1],dep0=D.dep?D.dep[D.dep.length-1][1]:pol0,depD=D.dep?D.dep[D.dep.length-1][0]:last;
+  const ppath=[...Array(12)].map((_,k)=>k===0?pol0:P.polNext+(P.pol12-P.polNext)*(k-1)/11),path=ppath.map(r=>dep0+(r-pol0)),dep12=dep0+(P.pol12-pol0);
+  let dep=1,depT=0;for(const r of path){const i=dep*r/100/12;depT+=i*stp/100;dep+=i*(1-stp/100)}const usd=P.usd12/spot,cpi=1+P.cpi12/100;const _u=0;
+  const end=new Date(Date.parse(last));end.setUTCFullYear(end.getUTCFullYear()+1);const endS=end.toISOString().slice(0,10);
+  const items=[{k:'faiz',n:'Mevduat*',c:'var(--faiz)',g:dep},{k:'usd',n:'Dolar',c:'var(--usd)',g:usd}];
+  const val=g=>m==='nom'?g-1:g/cpi-1;items.sort((a,b)=>val(b.g)-val(a.g));
+  const fmt=x=>x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('sumA').textContent=m==='nom'?`Beklentiye göre önde: ${items[0].n} ${pct(val(items[0].g))}`:(val(items[0].g)>0?`Beklentiye göre enflasyonu yenen: ${items.filter(i=>val(i.g)>0).map(i=>i.n).join(', ')}`:'Beklentiye göre hiçbiri enflasyonu yenmiyor');
+  $('sumB').textContent=`${dt(last)} → ${dt(endS)} · Kaynak: TCMB Piyasa Katılımcıları Anketi, ${P.ay} (${P.n} kurum)`;
+  $('fc').innerHTML=`<h3>Bu tahmin neye dayanıyor?</h3><ul>
+   <li><span>Dolar/TL: bugün ${fmt(spot)} TL, 12 ay sonra beklenen</span><b>${fmt(P.usd12)} TL</b></li>
+   <li><span>Enflasyon beklentisi (TÜİK, 12 ay)</span><b>%${fmt(P.cpi12)}</b></li>
+   <li><span>Politika faizi: bugün %${fmt(pol0)}, 12 ay sonra beklenen</span><b>%${fmt(P.pol12)}</b></li>
+   <li><span>Mevduat faizi: bugün %${fmt(dep0)} (bankalar ortalaması, ${dt(depD)}), aynı düşüşle 12 ay sonra</span><b>≈ %${fmt(dep12)}</b></li>
+   <li><span>Mevduata uygulanan stopaj (vergi)</span><b>%${fmt(stp)}</b></li></ul>
+   <p class="no">Euro, altın ve Bitcoin için resmi bir beklenti verisi olmadığı için gösterilmiyor. ENAG beklenti yayımlamadığı için gerçek kazanç TÜİK beklentisine göre hesaplanır.</p>
+   <div class="warn">Bu kesin bir tahmin değil; ${P.n} kurumun ortalama beklentisidir. Beklentiler geçmişte sık sık yanılmıştır.</div>`;
+  const rows=items.concat(m==='nom'?[{k:'tufe',n:'TÜİK',c:'var(--tufe)',g:cpi,inf:1}]:[]).sort((a,b)=>val(b.g)-val(a.g));
+  const vals=rows.map(r=>val(r.g)),mn=Math.min(0,...vals),mx=Math.max(0,...vals),sp=(mx-mn)||1,z=(-mn)/sp*100;
+  $('rankTitle').textContent=`Gelecek 12 ay beklentisi · ${m==='nom'?'TL kazancı':'gerçek kazanç (TÜİK beklentisine göre)'}`;
+  $('rank').innerHTML=rows.map(r=>{const v=val(r.g),w=Math.abs(v)/sp*100,l=v>=0?z:z-w;return `<div class="r1 ${r.inf?'inf':''}"><div class="nm"><i style="background:${r.c}"></i>${r.n}</div><div class="trk"><div class="z" style="left:${z}%"></div><div class="b ${r.inf?'inf':''}" style="left:${l}%;width:${Math.max(w,.5)}%;background:${r.c};color:${r.c}"></div></div><div class="v ${r.inf?'':v>=0?'pos':'neg'}">${pct(v)}</div></div>`}).join('');
+  const a=st.amt||0;
+  $('calcTitle').textContent='Bugün yatırırsam 12 ay sonra ne eder?';
+  $('calcLead').textContent=`Bugün (${dt(last)}) bu tutarı yatırırsan, piyasa beklentileri gerçekleşirse ${dt(endS)} tarihinde ne eder. Sağdaki sütun üstteki seçime göre değişir.`;
+  $('calcL').innerHTML=`<div class="li hd"><span>Araç</span><span>12 ay sonra</span><span style="text-align:right">${m==='nom'?'TL kazancı':'Gerçek'}</span></div>`+
+   items.map(r=>{const v=val(r.g);return `<div class="li"><span>${r.n}</span><span class="a">${tl(a*r.g)}</span><span class="p ${v>=0?'pos':'neg'}">${pct(v)}</span></div>`}).join('')+
+   `<div class="li ft"><span>Fiyat artışına yetişmek için gereken</span><span class="a">${tl(a*cpi)}</span><span class="p">TÜİK</span></div>`;
+  taxBox(depT,dep,cpi,'(TÜİK beklentisi)','%'+String(stp).replace('.',','),true);
+  if(st.m==='enag')st.m='tufe';
+  store.set('p',st.p);store.set('m',st.m);
+  for(const b of document.querySelectorAll('#periods .chip'))b.setAttribute('aria-pressed',b.dataset.p===st.p);
+  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===st.m);
+  $('custom').classList.remove('on');
+}
 function calc(i0,i1){
   const a=st.amt||0,tu=ser.tufe[i1]/ser.tufe[i0],en=ser.enag[i1]/ser.enag[i0];
   const nom={};for(const s of S)nom[s.k]=ser[s.k][i1]/ser[s.k][i0];
@@ -246,6 +305,9 @@ function calc(i0,i1){
    rows.map(s=>{const v=a*nom[s.k],r=nom[s.k]/f-1;return `<div class="li"><span>${s.n}</span><span class="a">${tl(v)}</span><span class="p ${r>=0?'pos':'neg'}">${pct(r)}</span></div>`}).join('')+
    `<div class="li ft"><span>Fiyat artışına yetişmek için gereken</span><span class="a">${tl(a*(st.m==='enag'?en:tu))}</span><span class="p">${st.m==='enag'?'ENAG':'TÜİK'}</span></div>`;
   const today=T[i1]===T[T.length-1];
+  {const stp=D.stopaj||[];const st0=stp.filter(x=>x[0]<=T[i0]).slice(-1)[0],st1=stp.filter(x=>x[0]<=T[i1]).slice(-1)[0];const sx=v=>String(v).replace('.',',');
+   const stpTxt=st0&&st1&&st0[1]===st1[1]?'%'+sx(st1[1]):'dönemdeki oranlarla %'+sx(st0?st0[1]:5)+'–'+sx(st1?st1[1]:17.5);
+   taxBox((ser.taxC[i1]-ser.taxC[i0])/ser.faiz[i0],ser.faiz[i1]/ser.faiz[i0],st.m==='enag'?en:tu,st.m==='enag'?'(ENAG)':'(TÜİK)',stpTxt,false)}
   $('calcTitle').textContent=today?'Yatırmış olduğum para bugün ne eder?':`Yatırmış olduğum para ${dt(T[i1])} tarihinde ne ederdi?`;
   $('calcLead').textContent=`${dt(T[i0])} tarihinde her birine bu tutarı yatırmış olsaydın, ${today?'bugün ('+dt(T[i1])+')':dt(T[i1])+' tarihinde'} ne ederdi. Sağdaki sütun ${st.m==='nom'?'TL olarak artışı':'fiyat artışı düşüldükten sonraki gerçek kazancı ('+(st.m==='enag'?'ENAG':'TÜİK')+')'} gösterir; üstteki seçimle değişir.`;
 }
@@ -332,7 +394,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;build();
   const lm=infEst.tufe.split('-'),lmn=AY[lm[1]-1]+' '+lm[0];
   $('notesBody').innerHTML=`<p>* Enflasyon ${lmn} verisine kadar açıklanan rakamlardır. Sonraki aylar için son açıklanan aylık oran varsayılır; bu kısım tahmindir ve veri gelince düzelir.</p>
   <p>Dolar ve Euro günlük kapanış kurudur. Bitcoin ve gram altının bugünkü değeri Binance’ten anlık alınır; altın PAXG üzerinden hesaplandığı için günlük seriden ±%0,5 sapabilir. Gram altın uluslararası ons fiyatından hesaplanır, Kapalıçarşı fiyatından farklı olabilir.</p>
-  <p>TL faiz: TCMB politika faiziyle günlük bileşik, brüt (stopaj ve banka farkı hariç); mevduat getirisine yakın bir göstergedir.</p>
+  <p>Mevduat: TCMB’nin her hafta yayımladığı, bankaların yeni açılan 3 aya kadar vadeli TL mevduata uyguladığı ağırlıklı ortalama faiz (EVDS TP.TRY.MT02; Endeks24 derlemesi). O tarihteki stopaj oranı (%5 → %17,5) düşülmüş net getiri. Tek tek bankaların faizi bu ortalamadan farklı olabilir.</p><p>Gelecek 12 ay: TCMB Piyasa Katılımcıları Anketi’nin 12 ay sonrası dolar/TL, TÜFE ve politika faizi beklentileri. Mevduat faizinin, politika faizindeki beklenen düşüş kadar ineceği varsayılır.</p>
   <p>Kaynaklar: döviz ve altın — açık kaynak döviz veri seti ve Binance; TÜFE — TÜİK; sokak enflasyonu — ENAG E-TÜFE; faiz — TCMB. Veriler Mart 2024’ten başlar. Yatırım tavsiyesi değildir.</p>`;
   render();stamp({});
   live(j).then(o=>{build();render();o.done=1;stamp(o)})}).catch(()=>{$('sumA').textContent='Veri yüklenemedi. Sayfayı yenileyin.'});
