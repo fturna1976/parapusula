@@ -329,7 +329,7 @@ function ticker(o){
   it.push(['Dolar',nf(u,2)+' ₺',ch(u,P[1])]);
   it.push(['Euro',nf(L[2],2)+' ₺',ch(L[2],P[2])]);
   it.push(['Gram altın',nf(L[4],0)+' ₺',ch(L[4],P[4])]);
-  it.push(['Bitcoin',nf(L[3]/u,0)+' $',ch(L[3]/u,fx[fx.length-2][3]/fx[fx.length-2][1])]);
+  const bu=LIVE.btcUsd||L[3]/u;it.push(['Bitcoin',nf(bu,0)+' $',ch(bu,fx[fx.length-2][3]/fx[fx.length-2][1])]);
   if(D.dep&&D.dep.length)it.push(['Mevduat faizi','%'+nf(D.dep[D.dep.length-1][1],2),'<small style="color:var(--dim)">brüt</small>']);
   if(D.cds&&D.cds.length)it.push(['CDS',nf(D.cds[D.cds.length-1][1],0)+' bp','']);
   try{const r=ppScore(D);it.push(['Kur baskısı',r.total+'/100',`<small class="c-${r.level.c}">${r.level.t}</small>`])}catch(e){}
@@ -426,7 +426,7 @@ function show(clientX){
   const cx=$('cx');if(!cx)return;const X=geo.x(i);cx.setAttribute('x1',X);cx.setAttribute('x2',X);cx.setAttribute('visibility','visible');
   const rows=S.filter(s=>geo.keys.includes(s.k)).map(s=>({s,v:geo.L[s.k][i]})).sort((a,b)=>b.v-a.v);
   const j=geo.i0+i,nf=(x,d)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
-  const PX={usd:()=>nf(ser.usd[j],2)+' ₺',eur:()=>nf(ser.eur[j],2)+' ₺',gold:()=>nf(ser.gold[j],0)+' ₺',btc:()=>nf(ser.btc[j]/ser.usd[j],0)+' $',faiz:()=>'faiz %'+nf(ser.rate[j],1)};
+  const PX={usd:()=>nf(ser.usd[j],2)+' ₺',eur:()=>nf(ser.eur[j],2)+' ₺',gold:()=>nf(ser.gold[j],0)+' ₺',btc:()=>nf(j===T.length-1&&LIVE.btcUsd?LIVE.btcUsd:ser.btc[j]/ser.usd[j],0)+' $',faiz:()=>'faiz %'+nf(ser.rate[j],1)};
   const tip=$('tip');tip.innerHTML=`<div style="color:var(--mut);margin-bottom:2px">${dt(T[j])}</div>`+rows.map(r=>`<div class="r"><span><i style="background:${r.s.c}"></i>${r.s.n}</span><em>${PX[r.s.k]?PX[r.s.k]():''}</em><b class="${r.s.inf?'':r.v>=100?'pos':'neg'}" style="${r.s.inf?'color:var(--mut)':''}">${pct(r.v/100-1)}</b></div>`).join('');
   tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,X+12>W-tw-4?X-tw-12:X+12),W-tw-4)+'px';tip.style.top='4px';
 }
@@ -465,6 +465,7 @@ let lastW=0;new ResizeObserver(()=>{const w=$('svg').clientWidth;if(D&&w!==lastW
 async function getJ(u){const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(!r.ok)throw 0;return r.json()}
 const CDN='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@';
 const rowOf=c=>{const t=c.try;return[c.date,1/t.usd,1/t.eur,Math.round(1/t.btc),1/t.xau/31.1034768]};
+const LIVE={};
 async function live(j){
   const fx=j.fx;let liveAt='';
   const put=(d,vals)=>{const l=fx[fx.length-1];if(d<l[0])return;const row=d===l[0]?l:[d,...l.slice(1)];vals.forEach((v,i)=>{if(v&&isFinite(v))row[i+1]=v});if(row!==l)fx.push(row)};
@@ -475,7 +476,7 @@ async function live(j){
   try{const r=rowOf(await getJ(CDN+'latest/v1/currencies/try.min.json'));put(r[0],r.slice(1))}catch(e){}
   const fxDate=fx[fx.length-1][0];
   try{const q=async s=>+(await getJ('https://api.binance.com/api/v3/ticker/price?symbol='+s)).price;
-    const[btc,paxg,usdt]=await Promise.all([q('BTCTRY'),q('PAXGUSDT'),q('USDTTRY')]);
+    const[btc,paxg,usdt,btcu]=await Promise.all([q('BTCTRY'),q('PAXGUSDT'),q('USDTTRY'),q('BTCUSDT').catch(()=>0)]);if(btcu>0)LIVE.btcUsd=btcu;
     if(btc>0&&paxg>0&&usdt>0){put(today,[0,0,btc,paxg*usdt/31.1034768]);liveAt=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}}catch(e){}
   return{liveAt,fxDate}}
 function stamp(o){
