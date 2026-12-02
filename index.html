@@ -58,12 +58,12 @@ h1 span{background:linear-gradient(90deg,#ff8fa3,#d28e05);-webkit-background-cli
 .fc{display:none}.fc.on{display:block}.fc h3{font:600 14px Inter,sans-serif;margin:0 0 8px;color:var(--mut)}
 .fc ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.fc li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px}.fc li b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tax{margin-top:14px;border:1px solid #6b4e12;background:#2b1d0c;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}.tax h3{margin:0 0 6px;font:600 15px 'Inter Tight',sans-serif;color:#f2c14e}.tax p{margin:0 0 6px}.tax p:last-child{margin:0}.tax b{white-space:nowrap}.tax .k{color:#f2d79a}
-.tick{position:relative;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 0 calc(-1*max(16px,env(safe-area-inset-left)));background:#0f0812;border-bottom:1px solid var(--line);overflow:hidden;height:calc(46px + env(safe-area-inset-top));padding-top:calc(8px + env(safe-area-inset-top));-webkit-user-select:none;user-select:none}
-.tick .lbl{position:absolute;left:0;top:calc(8px + env(safe-area-inset-top));bottom:0;z-index:2;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;background:#c8102e;box-shadow:16px 0 14px 2px #0f0812;color:#fff;font:800 11.5px/1 'Inter Tight',sans-serif;letter-spacing:.04em}
+.tick{position:relative;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 0 calc(-1*max(16px,env(safe-area-inset-left)));background:#0f0812;border-bottom:1px solid var(--line);overflow:hidden;height:calc(56px + env(safe-area-inset-top));padding-top:calc(16px + env(safe-area-inset-top));-webkit-user-select:none;user-select:none}
+.tick .lbl{position:absolute;left:0;top:calc(16px + env(safe-area-inset-top));bottom:0;z-index:2;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;background:#c8102e;box-shadow:16px 0 14px 2px #0f0812;color:#fff;font:800 11.5px/1 'Inter Tight',sans-serif;letter-spacing:.04em}
 .tick .lbl i{width:7px;height:7px;border-radius:50%;background:#fff}
 .tick .tr{display:flex;width:max-content;height:100%;align-items:center;padding-left:96px}
 .tick .it{display:inline-flex;align-items:baseline;gap:6px;padding:0 18px;font-size:13.5px;white-space:nowrap;border-right:1px solid #ffffff14}
-.tick .it b{color:var(--mut);font-weight:500}.tick .it span{font-weight:700;font-variant-numeric:tabular-nums}.tick .it small{font-size:12px;font-weight:600}
+.tick .it b{color:#d8cfe0;font-weight:600}.tick .it span{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}.tick .it small{font-size:12px;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.tick .tr.run{animation:tk var(--dur,40s) linear infinite}.tick:hover .tr,.tick.hold .tr{animation-play-state:paused}}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tick{overflow-x:auto}}
@@ -319,14 +319,16 @@ function banner(r){
 }
 let lastLive=null;
 function ticker(o){
-  if(!D||!D.fx.length)return;const fx=D.fx,L=fx[fx.length-1],P=fx[fx.length-2]||L,u=L[1];
+  if(!D||!D.fx.length)return;const fx=D.fx,L=fx[fx.length-1],u=L[1];
+  // her kalem için son FARKLI değere göre değişim (canlı satır kapanışı kopyalıyorsa %0,00 çıkmasın)
+  const P=[0,1,2,3,4].map(k=>{for(let i=fx.length-2;i>=0;i--)if(fx[i][k]!==L[k])return fx[i][k];return L[k]});
   const nf=(x,d)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const ch=(a,b)=>{const c=a/b-1;return `<small class="${c>=0?'pos':'neg'}">${c>=0?'▲':'▼'} %${nf(Math.abs(c*100),2)}</small>`};
   const it=[];
   it.push(['Dolar',nf(u,2)+' ₺',ch(u,P[1])]);
   it.push(['Euro',nf(L[2],2)+' ₺',ch(L[2],P[2])]);
   it.push(['Gram altın',nf(L[4],0)+' ₺',ch(L[4],P[4])]);
-  it.push(['Bitcoin',nf(L[3]/u,0)+' $',ch(L[3]/u,P[3]/P[1])]);
+  it.push(['Bitcoin',nf(L[3]/u,0)+' $',ch(L[3]/u,fx[fx.length-2][3]/fx[fx.length-2][1])]);
   if(D.dep&&D.dep.length)it.push(['Mevduat faizi','%'+nf(D.dep[D.dep.length-1][1],2),'<small style="color:var(--dim)">brüt</small>']);
   if(D.cds&&D.cds.length)it.push(['CDS',nf(D.cds[D.cds.length-1][1],0)+' bp','']);
   try{const r=ppScore(D);it.push(['Kur baskısı',r.total+'/100',`<small class="c-${r.level.c}">${r.level.t}</small>`])}catch(e){}
