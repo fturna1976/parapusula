@@ -1,6 +1,6 @@
 // Ağ öncelikli: her açılışta güncel veri; çevrimdışıyken son kopya.
-const C='pp-v2';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','data.json','manifest.webmanifest','icons/icon-192.png'])))});
+const C='pp-v3';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','data.json','manifest.webmanifest','icons/icon-192.png','score.js'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);

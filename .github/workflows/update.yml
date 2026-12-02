@@ -1,7 +1,7 @@
 name: Günlük veri güncelleme
 on:
   schedule:
-    - cron: "17 1 1 * *"   # ayda bir, ayın 1si 04:17 (İstanbul); aradaki günleri sayfa kendisi tamamlar
+    - cron: "17 16 * * 5"   # her cuma 19:17 (İstanbul); TCMB haftalık verisi perşembe açıklanır
   workflow_dispatch:
 permissions:
   contents: write

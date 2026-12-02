@@ -57,6 +57,22 @@ try:
 except Exception as e:
     print("mevduat faizi alınamadı", e)
 
+# Haftalık TCMB serileri (Endeks24 derlemesi, kaynak TCMB EVDS): brüt rezerv ve yerleşik döviz mevduatı (milyar $)
+for key, url, start in [("res", "https://www.endeks24.com/gostergeler/rezervler.csv", "2023-01-01"),
+                        ("dth", "https://www.endeks24.com/gostergeler/doviz-mevduati.csv", "2024-01-01")]:
+    try:
+        csv = urllib.request.urlopen(url, timeout=60).read().decode("utf-8")
+        rows = []
+        for line in csv.splitlines():
+            parts = line.strip().split(",")
+            if len(parts) == 2 and re.match(r"^\d{4}-\d{2}-\d{2}$", parts[0]) and parts[0] >= start:
+                rows.append([parts[0], round(float(parts[1]), 3)])
+        if len(rows) >= len(D.get(key, [])):
+            D[key] = rows
+            print(key, "son:", rows[-1])
+    except Exception as e:
+        print(key, "alınamadı", e)
+
 D["updated"] = D["fx"][-1][0]
 json.dump(D, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
 print("eklenen gün:", added, "son tarih:", D["updated"])
