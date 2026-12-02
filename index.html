@@ -500,8 +500,10 @@ const VAPID_PUBLIC='BKdcS6UcXxfcVHlRrdmT9evihuUHrvprVYsEUd2kRMqrhHy8F07OXe8veVGg
  const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
  const note=t=>{const n=$('bellNote');n.textContent=t;n.classList.add('on')};
  const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
- let on=false;try{on=Notification.permission==='granted'&&localStorage.getItem('gk_push')==='1'}catch(e){}
- if(!on&&(supported||ios||demo))$('bell').classList.add('on');
+ // Bildirim zaten açıksa kartı gösterme: izin verilmişse telefondaki gerçek aboneliğe bak.
+ const granted=supported&&Notification.permission==='granted';
+ if(granted){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(sub)store.set('push','1');else $('bell').classList.add('on')}).catch(()=>{if(store.get('push')!=='1')$('bell').classList.add('on')})}
+ else if(supported||ios||demo)$('bell').classList.add('on');
  $('bell').addEventListener('click',async()=>{
   if(ios&&!standalone){note('iPhone’da bildirim için önce Safari’de Paylaş → Ana Ekrana Ekle deyin, sonra uygulamayı ana ekrandan açıp bu düğmeye basın.');return}
   if(!supported||location.hostname.indexOf('netlify.app')<0&&location.hostname!=='localhost'){note(demo?'Önizleme: canlı sitede burada bildirim izni istenecek.':'Bu tarayıcı bildirimleri desteklemiyor.');return}
