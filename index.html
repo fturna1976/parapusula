@@ -516,6 +516,20 @@ const VAPID_PUBLIC='BKdcS6UcXxfcVHlRrdmT9evihuUHrvprVYsEUd2kRMqrhHy8F07OXe8veVGg
  });
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Otomatik güncelleme: uygulama arka plandan öne gelince yeni sürüm/veri var mı bak; varsa sessizce yenile.
+const ET={};let hiddenAt=0;
+async function etag(u){try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):null}catch(e){return null}}
+(async()=>{ET.h=await etag('./');ET.d=await etag('data.json')})();
+function busy(){return document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||$('tip').style.display==='block'}
+async function resume(){
+  const away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;if(away<15000||busy())return;
+  const h=await etag('./'),d=await etag('data.json');
+  const changed=(h&&ET.h&&h!==ET.h)||(d&&ET.d&&d!==ET.d);
+  if(changed||away>10*60e3)location.reload();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else resume()});
+window.addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||1;resume()}});
+
 }
 </script>
 </body>
