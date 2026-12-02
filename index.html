@@ -63,8 +63,10 @@ h1 span{background:linear-gradient(90deg,#ff8fa3,#d28e05);-webkit-background-cli
 .alert b{display:block;font:700 16px/1.3 'Inter Tight',sans-serif;margin-right:34px}.alert p{margin:4px 0 8px;font-size:14px;color:#efe6f2}
 .alert .ab{font:600 13px Inter,sans-serif;color:var(--ink);background:#ffffff1a;border:0;border-radius:999px;height:34px;padding:0 14px;cursor:pointer}
 .alert .ax{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
-.bell{display:none;width:100%;margin-top:8px;font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:1px dashed var(--line);border-radius:12px;min-height:42px;cursor:pointer}
-.bell.on{display:block}.bellnote{display:none;color:var(--mut);font-size:12.5px;margin:6px 2px 0}.bellnote.on{display:block}
+.bell{display:none;width:100%;margin-top:10px;text-align:left;font:inherit;color:#241400;background:linear-gradient(135deg,#ffd23f,#ff9f43);border:0;border-radius:14px;padding:12px 14px;cursor:pointer;box-shadow:0 6px 18px #ffb34733}
+.bell.on{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.bell .bi{font-size:26px;line-height:1}.bell b{display:block;font:800 16px/1.25 'Inter Tight',sans-serif}.bell span{font-size:13px;line-height:1.35}.bell .bg{font:700 14px Inter,sans-serif;background:#241400;color:#ffd23f;border-radius:999px;padding:8px 14px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.bell.on .bi{animation:ring 2.4s ease-in-out 1s 3}@keyframes ring{0%,20%,100%{transform:rotate(0)}5%{transform:rotate(16deg)}10%{transform:rotate(-14deg)}15%{transform:rotate(8deg)}}}.bellnote{display:none;color:#f2d79a;font-size:13.5px;margin:8px 2px 0;line-height:1.45}.bellnote.on{display:block}
 .risk{margin:12px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .risk>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:11px 14px;cursor:pointer}
 .risk>button:focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
@@ -146,7 +148,7 @@ details.notes p{margin:8px 0 0}
     <button id="rkBtn" aria-expanded="false" aria-controls="rkBody"><span class="rk-n" id="rkN"></span><span class="rk-t" id="rkT"></span><span class="rk-chev" aria-hidden="true">⌄</span><span class="rk-bar"><i id="rkI"></i></span></button>
     <div class="rk-body" id="rkBody"></div>
   </div>
-  <button class="bell" id="bell">🔔 Kritik uyarıları bildirim olarak al</button>
+  <button class="bell" id="bell"><span class="bi" aria-hidden="true">🔔</span><span><b>Kritik uyarıları aç</b><span>Kurda ani sıçrama veya baskı artışında telefonuna bildirim gelsin. Ücretsiz.</span></span><span class="bg">Aç</span></button>
   <p class="bellnote" id="bellNote"></p>
 
   <div class="ctl" id="ctl">
