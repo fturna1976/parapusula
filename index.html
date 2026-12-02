@@ -113,7 +113,7 @@ input{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border
 .fig{position:relative;height:clamp(260px,42vh,380px);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .tip{position:absolute;pointer-events:none;background:#0f0812f2;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;display:none;z-index:2;min-width:150px}
-.tip .r{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.tip .r{display:grid;grid-template-columns:100px 74px 46px;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.tip .r em{font-style:normal;color:#d8cfe0;text-align:right}.tip .r b{text-align:right;min-width:48px}
 .tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;height:30px;padding:0 10px;cursor:pointer}
@@ -246,6 +246,7 @@ function build(){
   for(let i=0;i<T.length;i++){
     if(i){for(let t=day(T[i-1]);t<day(T[i]);t++){const ds=new Date(t*864e5).toISOString().slice(0,10);let r=pol[0][1],x=0;for(const[pd,pr]of pol)if(pd<=ds)r=pr;for(const[sd,sr]of stp)if(sd<=ds)x=sr;{const i=v*r/100/365;vt+=i*x/100;v+=i*(1-x/100)}}}
     ser.faiz.push(v);ser.taxC.push(vt)}
+  ser.rate=T.map(ds=>{let r=pol[0][1];for(const[pd,pr]of pol)if(pd<=ds)r=pr;return r});
   for(const k of['tufe','enag']){
     const m=D[k],keys=Object.keys(m).sort(),last=keys[keys.length-1];infEst[k]=last;
     ser[k]=T.map(s=>{
@@ -424,7 +425,9 @@ function show(clientX){
   let i=Math.round((px-pl)/(W-pl-pr)*(n-1));i=Math.max(0,Math.min(n-1,i));
   const cx=$('cx');if(!cx)return;const X=geo.x(i);cx.setAttribute('x1',X);cx.setAttribute('x2',X);cx.setAttribute('visibility','visible');
   const rows=S.filter(s=>geo.keys.includes(s.k)).map(s=>({s,v:geo.L[s.k][i]})).sort((a,b)=>b.v-a.v);
-  const tip=$('tip');tip.innerHTML=`<div style="color:var(--mut);margin-bottom:2px">${dt(T[geo.i0+i])}</div>`+rows.map(r=>`<div class="r"><span><i style="background:${r.s.c}"></i>${r.s.n}</span><b class="${r.s.inf?'':r.v>=100?'pos':'neg'}" style="${r.s.inf?'color:var(--mut)':''}">${pct(r.v/100-1)}</b></div>`).join('');
+  const j=geo.i0+i,nf=(x,d)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const PX={usd:()=>nf(ser.usd[j],2)+' ₺',eur:()=>nf(ser.eur[j],2)+' ₺',gold:()=>nf(ser.gold[j],0)+' ₺',btc:()=>nf(ser.btc[j]/ser.usd[j],0)+' $',faiz:()=>'faiz %'+nf(ser.rate[j],1)};
+  const tip=$('tip');tip.innerHTML=`<div style="color:var(--mut);margin-bottom:2px">${dt(T[j])}</div>`+rows.map(r=>`<div class="r"><span><i style="background:${r.s.c}"></i>${r.s.n}</span><em>${PX[r.s.k]?PX[r.s.k]():''}</em><b class="${r.s.inf?'':r.v>=100?'pos':'neg'}" style="${r.s.inf?'color:var(--mut)':''}">${pct(r.v/100-1)}</b></div>`).join('');
   tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,X+12>W-tw-4?X-tw-12:X+12),W-tw-4)+'px';tip.style.top='4px';
 }
 function hide(){$('tip').style.display='none';const cx=$('cx');if(cx)cx.setAttribute('visibility','hidden')}

@@ -1,5 +1,5 @@
 // Ağ öncelikli: her açılışta güncel veri; çevrimdışıyken son kopya.
-const C='pp-v8';
+const C='pp-v9';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','data.json','manifest.webmanifest','icons/icon-192.png','score.js'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
