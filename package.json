@@ -1,0 +1,9 @@
+{
+  "name": "parapusula",
+  "private": true,
+  "description": "ParaPusula: Netlify fonksiyonları (bildirim aboneliği ve kritik uyarı kontrolü)",
+  "dependencies": {
+    "@netlify/blobs": "11.1.9",
+    "web-push": "3.6.7"
+  }
+}
