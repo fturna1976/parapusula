@@ -39,7 +39,7 @@ LAYOUT: short header, sticky controls, chart, ranking, calculator, folded notes.
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{padding:calc(18px + env(safe-area-inset-top)) 0 10px}
+header{padding:14px 0 10px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand{gap:12px}.brand img{width:clamp(44px,12vw,58px);height:clamp(44px,12vw,58px);border-radius:14px;box-shadow:0 6px 20px #ff8fa333}
 h1{font:800 clamp(34px,9.5vw,52px)/1 "Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.03em}
@@ -58,6 +58,16 @@ h1 span{background:linear-gradient(90deg,#ff8fa3,#d28e05);-webkit-background-cli
 .fc{display:none}.fc.on{display:block}.fc h3{font:600 14px Inter,sans-serif;margin:0 0 8px;color:var(--mut)}
 .fc ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.fc li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px}.fc li b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tax{margin-top:14px;border:1px solid #6b4e12;background:#2b1d0c;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}.tax h3{margin:0 0 6px;font:600 15px 'Inter Tight',sans-serif;color:#f2c14e}.tax p{margin:0 0 6px}.tax p:last-child{margin:0}.tax b{white-space:nowrap}.tax .k{color:#f2d79a}
+.tick{position:relative;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 0 calc(-1*max(16px,env(safe-area-inset-left)));background:#0f0812;border-bottom:1px solid var(--line);overflow:hidden;height:calc(38px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);-webkit-user-select:none;user-select:none}
+.tick .lbl{position:absolute;left:0;top:env(safe-area-inset-top);bottom:0;z-index:2;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;background:linear-gradient(90deg,#c8102e 80%,transparent);color:#fff;font:800 11.5px/1 'Inter Tight',sans-serif;letter-spacing:.04em}
+.tick .lbl i{width:7px;height:7px;border-radius:50%;background:#fff}
+.tick .tr{display:flex;width:max-content;height:100%;align-items:center;padding-left:96px}
+.tick .it{display:inline-flex;align-items:baseline;gap:6px;padding:0 18px;font-size:13.5px;white-space:nowrap;border-right:1px solid #ffffff14}
+.tick .it b{color:var(--mut);font-weight:500}.tick .it span{font-weight:700;font-variant-numeric:tabular-nums}.tick .it small{font-size:12px;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.tick .tr.run{animation:tk var(--dur,40s) linear infinite}.tick:hover .tr,.tick.hold .tr{animation-play-state:paused}}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tick{overflow-x:auto}}
+.tick-note{color:var(--dim);font-size:11.5px;margin:4px 0 0;text-align:right}
 .alert{display:none;margin:10px 0 2px;border-radius:14px;padding:12px 14px;border:1px solid;position:relative}
 .alert.on{display:block}.alert.red{background:#3a1416;border-color:#e0565b}.alert.amber{background:#33260b;border-color:#d9a520}.alert.green{background:#0f2a1f;border-color:#3fb27f}
 .alert b{display:block;font:700 16px/1.3 'Inter Tight',sans-serif;margin-right:34px}.alert p{margin:4px 0 8px;font-size:14px;color:#efe6f2}
@@ -138,6 +148,7 @@ details.notes p{margin:8px 0 0}
 </head>
 <body>
 <div class="wrap">
+  <div class="tick" id="tick" role="marquee" aria-label="Anlık fiyatlar" hidden><span class="lbl"><i></i>CANLI</span><div class="tr" id="tickTr"></div></div>
   <header>
     <div class="brand"><img src="icons/icon-192.png" alt=""><h1>Para<span>Pusula</span></h1></div>
     <p class="lead">Dolar, Euro, altın, Bitcoin, mevduat: paran gerçekten büyüdü mü, enflasyonu yendi mi?</p>
@@ -306,6 +317,25 @@ function banner(r){
   if(cur.c==='red')store.set('redSeen',today);
   store.set('lvl',cur);
 }
+let lastLive=null;
+function ticker(o){
+  if(!D||!D.fx.length)return;const fx=D.fx,L=fx[fx.length-1],P=fx[fx.length-2]||L,u=L[1];
+  const nf=(x,d)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const ch=(a,b)=>{const c=a/b-1;return `<small class="${c>=0?'pos':'neg'}">${c>=0?'▲':'▼'} %${nf(Math.abs(c*100),2)}</small>`};
+  const it=[];
+  it.push(['Dolar',nf(u,2)+' ₺',ch(u,P[1])]);
+  it.push(['Euro',nf(L[2],2)+' ₺',ch(L[2],P[2])]);
+  it.push(['Gram altın',nf(L[4],0)+' ₺',ch(L[4],P[4])]);
+  it.push(['Bitcoin',nf(L[3]/u,0)+' $',ch(L[3]/u,P[3]/P[1])]);
+  if(D.dep&&D.dep.length)it.push(['Mevduat faizi','%'+nf(D.dep[D.dep.length-1][1],2),'<small style="color:var(--dim)">brüt</small>']);
+  if(D.cds&&D.cds.length)it.push(['CDS',nf(D.cds[D.cds.length-1][1],0)+' bp','']);
+  try{const r=ppScore(D);it.push(['Kur baskısı',r.total+'/100',`<small class="c-${r.level.c}">${r.level.t}</small>`])}catch(e){}
+  const html=it.map(x=>`<span class="it"><b>${x[0]}</b><span>${x[1]}</span>${x[2]}</span>`).join('');
+  const tr=$('tickTr');tr.innerHTML=html+html;tr.classList.add('run');
+  tr.style.setProperty('--dur',Math.max(25,Math.round(tr.scrollWidth/2/45))+'s');
+  $('tick').hidden=false;
+  $('tick').querySelector('.lbl').lastChild.textContent=o&&o.liveAt?'CANLI':'PİYASA';
+}
 function risk(){
   if(!window.ppScore||!D.pka)return;let r;try{r=ppScore(D)}catch(e){return}
   $('risk').hidden=false;banner(r);const n=$('rkN');n.textContent=r.total;n.className='rk-n c-'+r.level.c;
@@ -414,6 +444,8 @@ $('hint').textContent=TOUCH?'Değerleri görmek için grafiğe basılı tut, par
 $('periods').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.p=b.dataset.p;render();b.scrollIntoView({inline:'nearest',block:'nearest'})});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.m=b.dataset.m;render()});
 $('legend').addEventListener('click',e=>{const b=e.target.closest('.lg');if(!b)return;const k=b.dataset.k;st.off=st.off.includes(k)?st.off.filter(x=>x!==k):st.off.concat(k);store.set('off',st.off);render()});
+$('tick').addEventListener('touchstart',()=>$('tick').classList.add('hold'),{passive:true});
+$('tick').addEventListener('touchend',()=>setTimeout(()=>$('tick').classList.remove('hold'),1500));
 $('alertX').addEventListener('click',()=>$('alert').classList.remove('on'));
 $('alertGo').addEventListener('click',()=>{$('alert').classList.remove('on');$('risk').classList.add('open');$('rkBtn').setAttribute('aria-expanded',true);$('risk').scrollIntoView({behavior:'smooth',block:'start'})});
 $('rkBtn').addEventListener('click',()=>{const o=$('risk').classList.toggle('open');$('rkBtn').setAttribute('aria-expanded',o)});
@@ -453,8 +485,8 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;build();
   <p>Dolar ve Euro günlük kapanış kurudur. Bitcoin ve gram altının bugünkü değeri Binance’ten anlık alınır; altın PAXG üzerinden hesaplandığı için günlük seriden ±%0,5 sapabilir. Gram altın uluslararası ons fiyatından hesaplanır, Kapalıçarşı fiyatından farklı olabilir.</p>
   <p>Mevduat: TCMB’nin her hafta yayımladığı, bankaların yeni açılan 3 aya kadar vadeli TL mevduata uyguladığı ağırlıklı ortalama faiz (EVDS TP.TRY.MT02; Endeks24 derlemesi). O tarihteki stopaj oranı (%5 → %17,5) düşülmüş net getiri. Tek tek bankaların faizi bu ortalamadan farklı olabilir.</p><p>Gelecek 12 ay: TCMB Piyasa Katılımcıları Anketi’nin 12 ay sonrası dolar/TL, TÜFE ve politika faizi beklentileri. Mevduat faizinin, politika faizindeki beklenen düşüş kadar ineceği varsayılır.</p>
   <p>Kaynaklar: döviz ve altın — açık kaynak döviz veri seti ve Binance; TÜFE — TÜİK; sokak enflasyonu — ENAG E-TÜFE; faiz — TCMB. Veriler Mart 2024’ten başlar. Yatırım tavsiyesi değildir.</p>`;
-  render();stamp({});risk();
-  live(j).then(o=>{build();render();o.done=1;stamp(o);risk()})}).catch(()=>{$('sumA').textContent='Veri yüklenemedi. Sayfayı yenileyin.'});
+  render();stamp({});risk();ticker();
+  live(j).then(o=>{lastLive=o;build();render();o.done=1;stamp(o);risk();ticker(o)})}).catch(()=>{$('sumA').textContent='Veri yüklenemedi. Sayfayı yenileyin.'});
 
 // Kritik uyarılar için web bildirimi (kendi Netlify fonksiyonumuz, Web Push / VAPID)
 const VAPID_PUBLIC='BKdcS6UcXxfcVHlRrdmT9evihuUHrvprVYsEUd2kRMqrhHy8F07OXe8veVGgOccBHmYWkA3yl427o7qiZ10PHr0';
